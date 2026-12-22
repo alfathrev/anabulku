@@ -71,7 +71,9 @@ void main() {
     expect(find.text('Nearby care'), findsOneWidget);
   });
 
-  testWidgets('symptom chat opens from the health screen', (tester) async {
+  testWidgets('symptom chat completes to the assessment result', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(292, 632);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -86,6 +88,75 @@ void main() {
     expect(find.text('Arthur’s check-in · Step 4 of 5'), findsOneWidget);
     expect(find.text('Yes, none of these'), findsOneWidget);
     expect(find.text('No / unsure'), findsOneWidget);
+
+    await tester.tap(find.text('Yes, none of these'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Arthur’s check-in'), findsOneWidget);
+    expect(find.text('What you shared'), findsOneWidget);
+    expect(find.text('Possible skin irritation / dermatitis'), findsOneWidget);
+    expect(find.text('Recommended nearby vet'), findsOneWidget);
+    expect(find.text('Directions'), findsOneWidget);
+    expect(find.text('Book visit'), findsOneWidget);
+  });
+
+  testWidgets('visible scan opens and review shows the selected photo', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(292, 632);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const channel = MethodChannel('plugins.flutter.io/camera');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      if (call.method == 'availableCameras') {
+        return <dynamic>[];
+      }
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    const imageChannel = MethodChannel('plugins.flutter.io/image_picker');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      imageChannel,
+      (call) async => '/tmp/visible-condition.jpg',
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        imageChannel,
+        null,
+      ),
+    );
+
+    await tester.pumpWidget(const MaterialApp(home: HealthScreen()));
+
+    await tester.tap(find.text('Visible-condition scan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Skin & coat scan'), findsOneWidget);
+    expect(find.text('Frame the affected area'), findsOneWidget);
+    expect(find.text('Gallery'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.text('Gallery'));
+    await tester.pump();
+    await tester.tap(find.text('Gallery'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review skin scan'), findsOneWidget);
+    expect(find.text('Possible skin irritation'), findsOneWidget);
+    expect(find.text('Retake photo'), findsOneWidget);
+
+    final image = tester.widget<Image>(find.byType(Image));
+    expect(image.image, isA<FileImage>());
+    expect((image.image as FileImage).file.path, '/tmp/visible-condition.jpg');
   });
 
   testWidgets('scan pet preview includes camera grid', (tester) async {

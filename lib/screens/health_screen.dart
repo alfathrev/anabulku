@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../core/app_constants.dart';
 import '../widgets/app_scaffold.dart';
 import 'symptom_chat_screen.dart';
+import 'visible_condition_scan_screen.dart';
 
 class HealthScreen extends StatelessWidget {
   const HealthScreen({super.key});
@@ -63,9 +64,11 @@ class HealthScreen extends StatelessWidget {
                             icon: 'assets/figma/scan_line.svg',
                             title: 'Visible-condition scan',
                             subtitle: 'Skin, coat & external issues only',
-                            onTap: () => showMessage(
-                              context,
-                              'Visible-condition scan belum tersedia.',
+                            onTap: () => Navigator.of(context).push<void>(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    const VisibleConditionScanScreen(),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 9),

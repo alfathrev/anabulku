@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/app_constants.dart';
 import '../widgets/app_scaffold.dart';
+import 'symptom_assessment_result_screen.dart';
 
 class SymptomChatScreen extends StatefulWidget {
   const SymptomChatScreen({super.key});
@@ -69,13 +70,13 @@ class _SymptomChatScreenState extends State<SymptomChatScreen> {
                       _ResponsePill(
                         label: 'Yes, none of these',
                         selected: _selectedYes,
-                        onTap: () => setState(() => _selectedYes = true),
+                        onTap: () => _completeAssessment(context, true),
                       ),
                       const SizedBox(width: 6),
                       _ResponsePill(
                         label: 'No / unsure',
                         selected: !_selectedYes,
-                        onTap: () => setState(() => _selectedYes = false),
+                        onTap: () => _completeAssessment(context, false),
                       ),
                     ],
                   ),
@@ -125,6 +126,15 @@ class _SymptomChatScreenState extends State<SymptomChatScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _completeAssessment(BuildContext context, bool selectedYes) {
+    setState(() => _selectedYes = selectedYes);
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const SymptomAssessmentResultScreen(),
       ),
     );
   }
