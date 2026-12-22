@@ -54,6 +54,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('health navbar opens the health screen', (tester) async {
+    tester.view.physicalSize = const Size(292, 632);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
+
+    await tester.tap(find.text('Health'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pet Health'), findsOneWidget);
+    expect(find.text('Symptom chat'), findsOneWidget);
+    expect(find.text('Visible-condition scan'), findsOneWidget);
+    expect(find.text('Nearby care'), findsOneWidget);
+  });
+
+  testWidgets('symptom chat opens from the health screen', (tester) async {
+    tester.view.physicalSize = const Size(292, 632);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MaterialApp(home: HealthScreen()));
+
+    await tester.tap(find.text('Symptom chat'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Symptom chat'), findsOneWidget);
+    expect(find.text('Arthur’s check-in · Step 4 of 5'), findsOneWidget);
+    expect(find.text('Yes, none of these'), findsOneWidget);
+    expect(find.text('No / unsure'), findsOneWidget);
+  });
+
   testWidgets('scan pet preview includes camera grid', (tester) async {
     tester.view.physicalSize = const Size(292, 632);
     tester.view.devicePixelRatio = 1;

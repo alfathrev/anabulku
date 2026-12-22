@@ -7,6 +7,7 @@ import '../core/app_constants.dart';
 import '../models/pet.dart';
 import '../widgets/app_scaffold.dart';
 import 'add_pet_screen.dart';
+import 'health_screen.dart';
 import 'pet_profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -67,6 +68,12 @@ class _HomeScreenState extends State<HomeScreen> {
         _pets[index] = result.pet!;
       }
     });
+  }
+
+  Future<void> _openHealth() async {
+    await Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute<void>(builder: (_) => const HealthScreen()));
   }
 
   @override
@@ -325,12 +332,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          const Positioned(
+          Positioned(
             left: 0,
             bottom: 0,
             width: 292,
             height: 84,
-            child: _HomeBottomNavigation(),
+            child: _HomeBottomNavigation(onHealthTap: _openHealth),
           ),
         ],
       ),
@@ -966,7 +973,9 @@ class _Timeline extends StatelessWidget {
 }
 
 class _HomeBottomNavigation extends StatelessWidget {
-  const _HomeBottomNavigation();
+  const _HomeBottomNavigation({required this.onHealthTap});
+
+  final VoidCallback onHealthTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1024,23 +1033,27 @@ class _HomeBottomNavigation extends StatelessWidget {
             top: 7,
             width: 52,
             height: 60,
-            child: Column(
-              children: [
-                SvgPicture.asset(
-                  'assets/figma/heart_pulse.svg',
-                  width: 22,
-                  height: 22,
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Health',
-                  style: TextStyle(
-                    color: Color(0xFF756B86),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onHealthTap,
+              child: Column(
+                children: [
+                  SvgPicture.asset(
+                    'assets/figma/heart_pulse.svg',
+                    width: 22,
+                    height: 22,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Health',
+                    style: TextStyle(
+                      color: Color(0xFF756B86),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Positioned(

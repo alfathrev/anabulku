@@ -7,6 +7,7 @@ import 'firebase_options.dart';
 export 'app.dart';
 export 'screens/add_pet_screen.dart';
 export 'screens/edit_pet_screen.dart';
+export 'screens/health_screen.dart';
 export 'screens/home_screen.dart';
 export 'screens/pet_profile_screen.dart';
 export 'screens/scan_review_screen.dart';
@@ -14,6 +15,7 @@ export 'screens/scan_pet_screen.dart';
 export 'screens/sign_in_screen.dart';
 export 'screens/take_pet_photo_screen.dart';
 export 'screens/sign_up_screen.dart';
+export 'screens/symptom_chat_screen.dart';
 export 'screens/welcome_screen.dart';
 
 Future<void> main() async {
