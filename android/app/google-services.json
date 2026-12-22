@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "576716347558",
+    "project_id": "bulku-1bbc8",
+    "storage_bucket": "bulku-1bbc8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:576716347558:android:e95205e46b70ce7f253c67",
+        "android_client_info": {
+          "package_name": "com.example.capstonebaru"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "576716347558-6lfmgktetoq7gunl8anvqa7elqkdvar6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.capstonebaru",
+            "certificate_hash": "4c597d483960f983b2ed64ca6ced4fb2c5f1671b"
+          }
+        },
+        {
+          "client_id": "576716347558-lnvonqokod25p8480icq5auoq3nj35s0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBIOEo5SzUM_KnF_dKjCY6rGeJAmSsazeI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "576716347558-lnvonqokod25p8480icq5auoq3nj35s0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "576716347558-moulft8feenveb4mofd426vu913a5go8.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.capstonebaru"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
