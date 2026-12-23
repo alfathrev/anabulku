@@ -7,7 +7,9 @@ import '../core/app_constants.dart';
 import '../models/pet.dart';
 import '../widgets/app_scaffold.dart';
 import 'edit_pet_screen.dart';
+import 'profile_screen.dart';
 import 'take_pet_photo_screen.dart';
+import 'vets_screen.dart';
 
 class PetProfileResult {
   const PetProfileResult.updated(this.pet) : deleted = false;
@@ -451,12 +453,26 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
               ),
             ),
           ],
-          const Positioned(
+          Positioned(
             left: 0,
             bottom: 0,
             width: 292,
             height: 84,
-            child: _PetProfileBottomNavigation(),
+            child: _PetProfileBottomNavigation(
+              onProfileTap: () {
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        const UserProfileScreen(initialFullName: 'User'),
+                  ),
+                );
+              },
+              onVetsTap: () {
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(builder: (_) => const VetsScreen()),
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -670,7 +686,13 @@ class _HealthBarChartPainter extends CustomPainter {
 }
 
 class _PetProfileBottomNavigation extends StatelessWidget {
-  const _PetProfileBottomNavigation();
+  const _PetProfileBottomNavigation({
+    required this.onProfileTap,
+    required this.onVetsTap,
+  });
+
+  final VoidCallback onProfileTap;
+  final VoidCallback onVetsTap;
 
   @override
   Widget build(BuildContext context) {
@@ -716,7 +738,7 @@ class _PetProfileBottomNavigation extends StatelessWidget {
             width: 52,
             height: 60,
             child: _NavigationTab(
-              icon: 'assets/figma/camera.svg',
+              icon: 'assets/figma/navbar_camera.svg',
               label: 'Scan',
               emphasized: true,
             ),
@@ -729,6 +751,7 @@ class _PetProfileBottomNavigation extends StatelessWidget {
             child: _NavigationTab(
               icon: 'assets/figma/map_pin.svg',
               label: 'Vets',
+              onTap: onVetsTap,
             ),
           ),
           Positioned(
@@ -736,7 +759,7 @@ class _PetProfileBottomNavigation extends StatelessWidget {
             top: 7,
             width: 52,
             height: 60,
-            child: const _ProfileNavigationTab(),
+            child: _ProfileNavigationTab(onTap: onProfileTap),
           ),
         ],
       ),
@@ -750,130 +773,144 @@ class _NavigationTab extends StatelessWidget {
     required this.label,
     this.active = false,
     this.emphasized = false,
+    this.onTap,
   });
 
   final String icon;
   final String label;
   final bool active;
   final bool emphasized;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    if (emphasized) {
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            left: -4,
-            top: -27,
-            width: 60,
-            height: 60,
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Color(0xFFB76BEE),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x42A558DE),
-                    offset: Offset(0, 5),
-                    blurRadius: 5,
+    final tab = emphasized
+        ? Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: -4,
+                top: -27,
+                width: 60,
+                height: 60,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFB76BEE),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0x42A558DE),
+                        offset: Offset(0, 5),
+                        blurRadius: 5,
+                      ),
+                    ],
                   ),
-                ],
+                  alignment: Alignment.center,
+                  child: SvgPicture.asset(icon, width: 28, height: 28),
+                ),
               ),
-              alignment: Alignment.center,
-              child: SvgPicture.asset(icon, width: 28, height: 28),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            top: 42,
-            width: 52,
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFF7429B2),
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
+              Positioned(
+                left: 0,
+                top: 42,
+                width: 52,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFF7429B2),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
-      );
-    }
+            ],
+          )
+        : Column(
+            children: [
+              Container(
+                width: active ? 42 : 22,
+                height: active ? 31 : 22,
+                decoration: active
+                    ? BoxDecoration(
+                        color: const Color(0xFFF3E8FF),
+                        borderRadius: BorderRadius.circular(13),
+                      )
+                    : null,
+                alignment: Alignment.center,
+                child: SvgPicture.asset(icon, width: 20, height: 19),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  color: active
+                      ? const Color(0xFF7429B2)
+                      : const Color(0xFF756B86),
+                  fontSize: 10,
+                  fontWeight: active ? FontWeight.w800 : FontWeight.w700,
+                ),
+              ),
+            ],
+          );
 
-    return Column(
-      children: [
-        Container(
-          width: active ? 42 : 22,
-          height: active ? 31 : 22,
-          decoration: active
-              ? BoxDecoration(
-                  color: const Color(0xFFF3E8FF),
-                  borderRadius: BorderRadius.circular(13),
-                )
-              : null,
-          alignment: Alignment.center,
-          child: SvgPicture.asset(icon, width: 20, height: 19),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          style: TextStyle(
-            color: active ? const Color(0xFF7429B2) : const Color(0xFF756B86),
-            fontSize: 10,
-            fontWeight: active ? FontWeight.w800 : FontWeight.w700,
-          ),
-        ),
-      ],
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: tab,
     );
   }
 }
 
 class _ProfileNavigationTab extends StatelessWidget {
-  const _ProfileNavigationTab();
+  const _ProfileNavigationTab({required this.onTap});
+
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Positioned(
-          left: 22,
-          top: 5,
-          width: 7,
-          height: 7,
-          child: SvgPicture.asset(
-            'assets/figma/ellipse.svg',
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 22,
+            top: 5,
             width: 7,
             height: 7,
-          ),
-        ),
-        Positioned(
-          left: 16,
-          top: 18,
-          width: 20,
-          height: 9,
-          child: SvgPicture.asset(
-            'assets/figma/profile_shoulders.svg',
-            width: 20,
-            height: 9,
-          ),
-        ),
-        Positioned(
-          left: 0,
-          top: 37,
-          width: 52,
-          child: const Text(
-            'Profile',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Color(0xFF756B86),
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
+            child: SvgPicture.asset(
+              'assets/figma/ellipse.svg',
+              width: 7,
+              height: 7,
             ),
           ),
-        ),
-      ],
+          Positioned(
+            left: 16,
+            top: 18,
+            width: 20,
+            height: 9,
+            child: SvgPicture.asset(
+              'assets/figma/profile_shoulders.svg',
+              width: 20,
+              height: 9,
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: 37,
+            width: 52,
+            child: const Text(
+              'Profile',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Color(0xFF756B86),
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

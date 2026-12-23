@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="28" height="24" viewBox="0 0 28 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Cat branding">
+<path id="Cat head" d="M1.59091 11.1002C1.29545 8.1221 1.41364 4.93555 1.94545 1.54052C2.06364 0.885344 2.44773 0.825782 3.09773 1.36184L8.15 4.75686C12.05 3.32738 15.95 3.32738 19.85 4.75686L24.9023 1.36184C25.5523 0.825782 25.9364 0.885344 26.0545 1.54052C26.5864 4.93555 26.7045 8.1221 26.4091 11.1002C27 12.887 27.1477 14.7335 26.8523 16.6394C26.5568 19.9749 22.2727 21.7618 14 22C5.72727 21.7618 1.44318 19.9749 1.14773 16.6394C0.852273 14.7335 1 12.887 1.59091 11.1002Z" fill="#A75DE6"/>
+<path id="Inner ears" d="M3 3L3.44715 7L6.39837 5.6383L3 3ZM25 3L21.6016 5.6383L24.5528 7L25 3Z" fill="#DCC0FA"/>
+<ellipse id="Eye white" cx="9" cy="13.5" rx="4" ry="4.5" fill="white"/>
+<ellipse id="Eye white_2" cx="19" cy="13.5" rx="4" ry="4.5" fill="white"/>
+<ellipse id="Pupil" cx="10" cy="14" rx="2" ry="3" fill="#101331"/>
+<ellipse id="Pupil_2" cx="19" cy="14" rx="2" ry="3" fill="#101331"/>
+</g>
+</svg>

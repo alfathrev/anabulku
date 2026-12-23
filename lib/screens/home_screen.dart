@@ -4,11 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/app_constants.dart';
+import '../models/history_session.dart';
 import '../models/pet.dart';
 import '../widgets/app_scaffold.dart';
+import '../widgets/chatbot_symbol.dart';
 import 'add_pet_screen.dart';
+import 'chatbot_screen.dart';
+import 'create_session_screen.dart';
 import 'health_screen.dart';
 import 'pet_profile_screen.dart';
+import 'profile_screen.dart';
+import 'vets_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -26,6 +32,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final List<PetData> _pets = [];
+  HistorySessionData? _createdSession;
 
   @override
   void initState() {
@@ -76,6 +83,34 @@ class _HomeScreenState extends State<HomeScreen> {
     ).push<void>(MaterialPageRoute<void>(builder: (_) => const HealthScreen()));
   }
 
+  Future<void> _openUserProfile() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => UserProfileScreen(initialFullName: widget.userName),
+      ),
+    );
+  }
+
+  Future<void> _openVets() async {
+    await Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute<void>(builder: (_) => const VetsScreen()));
+  }
+
+  Future<void> _openCreateSession() async {
+    final session = await Navigator.of(context).push<HistorySessionData>(
+      MaterialPageRoute<HistorySessionData>(
+        builder: (_) => const CreateSessionScreen(),
+      ),
+    );
+
+    if (session != null && mounted) {
+      setState(() {
+        _createdSession = session;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasPets = _pets.isNotEmpty;
@@ -120,12 +155,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
-                    const Positioned(
+                    Positioned(
                       left: 226,
                       top: 38,
                       width: 44,
                       height: 48,
-                      child: _ProfileAvatar(),
+                      child: _ProfileAvatar(onTap: _openUserProfile),
                     ),
                     if (hasPets) ...[
                       Positioned(
@@ -159,9 +194,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       ),
+                      const Positioned(
+                        left: 23,
+                        top: 364,
+                        width: 246,
+                        height: 141,
+                        child: _EventCard(),
+                      ),
                       Positioned(
                         left: 24,
-                        top: 526,
+                        top: 516,
                         width: 244,
                         height: 20,
                         child: Row(
@@ -182,12 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             GestureDetector(
-                              onTap: () {
-                                showMessage(
-                                  context,
-                                  'Create session belum tersedia.',
-                                );
-                              },
+                              onTap: _openCreateSession,
                               child: const Text(
                                 'Create',
                                 style: TextStyle(
@@ -199,12 +236,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
-                      const Positioned(
+                      Positioned(
                         left: 24,
                         top: 553,
                         width: 244,
                         height: 55,
-                        child: _PetHistoryItem(),
+                        child: _createdSession == null
+                            ? const _PetHistoryItem()
+                            : _CreatedHistoryItem(session: _createdSession!),
                       ),
                     ] else ...[
                       Positioned(
@@ -264,12 +303,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             GestureDetector(
-                              onTap: () {
-                                showMessage(
-                                  context,
-                                  'Create session belum tersedia.',
-                                );
-                              },
+                              onTap: _openCreateSession,
                               child: const Text(
                                 'Create',
                                 style: TextStyle(
@@ -337,7 +371,43 @@ class _HomeScreenState extends State<HomeScreen> {
             bottom: 0,
             width: 292,
             height: 84,
-            child: _HomeBottomNavigation(onHealthTap: _openHealth),
+            child: _HomeBottomNavigation(
+              onHealthTap: _openHealth,
+              onProfileTap: _openUserProfile,
+              onVetsTap: _openVets,
+            ),
+          ),
+          Positioned(
+            right: 20,
+            bottom: 96,
+            width: 48,
+            height: 48,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ChatbotScreen(),
+                  ),
+                );
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF3E8FF),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 1.5),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x3B522182),
+                      offset: Offset(0, 5),
+                      blurRadius: 6,
+                    ),
+                  ],
+                ),
+                alignment: Alignment.center,
+                child: const ChatbotSymbol(size: 26),
+              ),
+            ),
           ),
         ],
       ),
@@ -346,16 +416,22 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar();
+  const _ProfileAvatar({required this.onTap});
+
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return ClipOval(
-      child: const _IllustrationCrop(
-        width: 44,
-        height: 44,
-        left: -409,
-        top: -97,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: ClipOval(
+        child: const _IllustrationCrop(
+          width: 44,
+          height: 44,
+          left: -409,
+          top: -97,
+        ),
       ),
     );
   }
@@ -787,6 +863,106 @@ class _PetHistoryItem extends StatelessWidget {
   }
 }
 
+class _CreatedHistoryItem extends StatelessWidget {
+  const _CreatedHistoryItem({required this.session});
+
+  final HistorySessionData session;
+
+  @override
+  Widget build(BuildContext context) {
+    final dateParts = session.date.split(' ');
+    final shortDate = dateParts.length >= 2
+        ? '${dateParts[0]} ${dateParts[1]}'
+        : session.date;
+
+    return Row(
+      children: [
+        SizedBox(
+          width: 32,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                shortDate,
+                style: const TextStyle(
+                  color: Color(0xFF868397),
+                  fontSize: 8,
+                  height: 1.35,
+                ),
+              ),
+              Text(
+                session.time,
+                style: const TextStyle(
+                  color: ink,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  height: 1.35,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(17),
+            ),
+            child: Row(
+              children: [
+                SvgPicture.asset(
+                  'assets/figma/heart_pulse.svg',
+                  width: 20,
+                  height: 20,
+                ),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        session.provider,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: ink,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${session.type} session',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF868397),
+                          fontSize: 9,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  session.rating.toString(),
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _DashedBorderPainter extends CustomPainter {
   const _DashedBorderPainter();
 
@@ -973,9 +1149,15 @@ class _Timeline extends StatelessWidget {
 }
 
 class _HomeBottomNavigation extends StatelessWidget {
-  const _HomeBottomNavigation({required this.onHealthTap});
+  const _HomeBottomNavigation({
+    required this.onHealthTap,
+    required this.onProfileTap,
+    required this.onVetsTap,
+  });
 
   final VoidCallback onHealthTap;
+  final VoidCallback onProfileTap;
+  final VoidCallback onVetsTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1091,7 +1273,7 @@ class _HomeBottomNavigation extends StatelessWidget {
                       ),
                       alignment: Alignment.center,
                       child: SvgPicture.asset(
-                        'assets/figma/camera.svg',
+                        'assets/figma/navbar_camera.svg',
                         width: 28,
                         height: 28,
                       ),
@@ -1120,23 +1302,27 @@ class _HomeBottomNavigation extends StatelessWidget {
             top: 7,
             width: 52,
             height: 60,
-            child: Column(
-              children: [
-                SvgPicture.asset(
-                  'assets/figma/map_pin.svg',
-                  width: 22,
-                  height: 22,
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Vets',
-                  style: TextStyle(
-                    color: Color(0xFF756B86),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onVetsTap,
+              child: Column(
+                children: [
+                  SvgPicture.asset(
+                    'assets/figma/map_pin.svg',
+                    width: 22,
+                    height: 22,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Vets',
+                    style: TextStyle(
+                      color: Color(0xFF756B86),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Positioned(
@@ -1144,29 +1330,33 @@ class _HomeBottomNavigation extends StatelessWidget {
             top: 7,
             width: 52,
             height: 60,
-            child: Column(
-              children: [
-                SvgPicture.asset(
-                  'assets/figma/ellipse.svg',
-                  width: 7,
-                  height: 7,
-                ),
-                const SizedBox(height: 6),
-                SvgPicture.asset(
-                  'assets/figma/profile_shoulders.svg',
-                  width: 20,
-                  height: 9,
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Profile',
-                  style: TextStyle(
-                    color: Color(0xFF756B86),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onProfileTap,
+              child: Column(
+                children: [
+                  SvgPicture.asset(
+                    'assets/figma/ellipse.svg',
+                    width: 7,
+                    height: 7,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 6),
+                  SvgPicture.asset(
+                    'assets/figma/profile_shoulders.svg',
+                    width: 20,
+                    height: 9,
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Profile',
+                    style: TextStyle(
+                      color: Color(0xFF756B86),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

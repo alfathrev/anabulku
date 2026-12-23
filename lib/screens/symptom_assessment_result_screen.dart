@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/app_constants.dart';
+import '../models/care_provider.dart';
 import '../widgets/app_scaffold.dart';
+import 'directions_screen.dart';
+import 'urgent_care_screen.dart';
+import 'vet_booking_confirmation_screen.dart';
 
 class SymptomAssessmentResultScreen extends StatelessWidget {
   const SymptomAssessmentResultScreen({super.key});
@@ -29,17 +33,34 @@ class SymptomAssessmentResultScreen extends StatelessWidget {
               const _NextSteps(),
               const SizedBox(height: 8),
               _RecommendedCare(
-                onDirections: () =>
-                    showMessage(context, 'Directions belum tersedia.'),
-                onBookVisit: () =>
-                    showMessage(context, 'Booking kunjungan belum tersedia.'),
+                onDirections: () {
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => DirectionsScreen(
+                        provider: CareProviderData.providers.first,
+                      ),
+                    ),
+                  );
+                },
+                onBookVisit: () {
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => VetBookingConfirmationScreen(
+                        provider: CareProviderData.providers.first,
+                      ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 8),
               GestureDetector(
-                onTap: () => showMessage(
-                  context,
-                  'Untuk gejala memburuk, segera hubungi klinik darurat.',
-                ),
+                onTap: () {
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const UrgentCareScreen(),
+                    ),
+                  );
+                },
                 child: const Text(
                   'Symptoms worsening? Get urgent care →',
                   textAlign: TextAlign.center,

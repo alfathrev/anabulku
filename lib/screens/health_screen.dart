@@ -3,7 +3,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/app_constants.dart';
 import '../widgets/app_scaffold.dart';
+import 'profile_screen.dart';
 import 'symptom_chat_screen.dart';
+import 'vets_screen.dart';
 import 'visible_condition_scan_screen.dart';
 
 class HealthScreen extends StatelessWidget {
@@ -89,12 +91,26 @@ class HealthScreen extends StatelessWidget {
               ),
             ),
           ),
-          const Positioned(
+          Positioned(
             left: 0,
             bottom: 0,
             width: 292,
             height: 84,
-            child: _HealthBottomNavigation(),
+            child: _HealthBottomNavigation(
+              onProfileTap: () {
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        const UserProfileScreen(initialFullName: 'User'),
+                  ),
+                );
+              },
+              onVetsTap: () {
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(builder: (_) => const VetsScreen()),
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -340,7 +356,13 @@ class _HealthOption extends StatelessWidget {
 }
 
 class _HealthBottomNavigation extends StatelessWidget {
-  const _HealthBottomNavigation();
+  const _HealthBottomNavigation({
+    required this.onProfileTap,
+    required this.onVetsTap,
+  });
+
+  final VoidCallback onProfileTap;
+  final VoidCallback onVetsTap;
 
   @override
   Widget build(BuildContext context) {
@@ -482,7 +504,7 @@ class _HealthBottomNavigation extends StatelessWidget {
                       ),
                       alignment: Alignment.center,
                       child: SvgPicture.asset(
-                        'assets/figma/camera.svg',
+                        'assets/figma/navbar_camera.svg',
                         width: 28,
                         height: 28,
                       ),
@@ -512,35 +534,39 @@ class _HealthBottomNavigation extends StatelessWidget {
             top: 7,
             width: 52,
             height: 60,
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 15,
-                  top: 5,
-                  width: 22,
-                  height: 22,
-                  child: SvgPicture.asset(
-                    'assets/figma/map_pin1.svg',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onVetsTap,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 15,
+                    top: 5,
                     width: 22,
                     height: 22,
-                  ),
-                ),
-                const Positioned(
-                  left: 0,
-                  top: 37,
-                  width: 52,
-                  child: Text(
-                    'Vets',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(0xFF756B86),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      height: 1.4,
+                    child: SvgPicture.asset(
+                      'assets/figma/map_pin1.svg',
+                      width: 22,
+                      height: 22,
                     ),
                   ),
-                ),
-              ],
+                  const Positioned(
+                    left: 0,
+                    top: 37,
+                    width: 52,
+                    child: Text(
+                      'Vets',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Color(0xFF756B86),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Positioned(
@@ -548,57 +574,49 @@ class _HealthBottomNavigation extends StatelessWidget {
             top: 7,
             width: 52,
             height: 60,
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 22,
-                  top: 5,
-                  width: 7,
-                  height: 7,
-                  child: SvgPicture.asset(
-                    'assets/figma/ellipse.svg',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onProfileTap,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 22,
+                    top: 5,
                     width: 7,
                     height: 7,
-                  ),
-                ),
-                Positioned(
-                  left: 16,
-                  top: 18,
-                  width: 20,
-                  height: 9,
-                  child: SvgPicture.asset(
-                    'assets/figma/profile_shoulders.svg',
-                    width: 20,
-                    height: 9,
-                  ),
-                ),
-                const Positioned(
-                  left: 0,
-                  top: 37,
-                  width: 52,
-                  child: Text(
-                    'Profile',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(0xFF756B86),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      height: 1.4,
+                    child: SvgPicture.asset(
+                      'assets/figma/ellipse.svg',
+                      width: 7,
+                      height: 7,
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            left: 106,
-            top: 75,
-            width: 80,
-            height: 3,
-            child: Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFF292B36),
-                borderRadius: BorderRadius.circular(2),
+                  Positioned(
+                    left: 16,
+                    top: 18,
+                    width: 20,
+                    height: 9,
+                    child: SvgPicture.asset(
+                      'assets/figma/profile_shoulders.svg',
+                      width: 20,
+                      height: 9,
+                    ),
+                  ),
+                  const Positioned(
+                    left: 0,
+                    top: 37,
+                    width: 52,
+                    child: Text(
+                      'Profile',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Color(0xFF756B86),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

@@ -107,8 +107,14 @@ class _AddPetScreenState extends State<AddPetScreen> {
     return ScreenScaffold(
       backgroundColor: const Color(0xFFEDF3FE),
       cornerRadius: 30,
+      resizeToAvoidBottomInset: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+        padding: EdgeInsets.fromLTRB(
+          24,
+          32,
+          24,
+          24 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
